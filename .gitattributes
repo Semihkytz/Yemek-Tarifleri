@@ -1,0 +1,7 @@
+# Flutter'in olusturdugu platform klasorleri dil istatistigine sayilmasin
+android/** linguist-generated
+ios/** linguist-generated
+linux/** linguist-generated
+macos/** linguist-generated
+windows/** linguist-generated
+web/** linguist-generated

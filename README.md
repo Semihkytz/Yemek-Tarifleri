@@ -1,38 +1,31 @@
 # 🍽️ Yemek Tarifleri
 
-Bu proje, Flutter ile geliştirilmiş zengin arayüzlü bir Yemek Tarifleri mobil uygulamasıdır.
+Flutter'ın temel widget'larını ve sayfalar arası geçişi öğrenmek için yaptığım küçük bir mobil uygulama (ders ödevi).
 
-## 📱 Proje Hakkında
-Kullanıcıların çeşitli yemek tariflerini inceleyebildiği, tariflerin detaylarına, hazırlama sürelerine ve içerik bilgisini görebildiği modern ve kullanıcı dostu bir uygulamadır. 
+## Neler var?
 
-### ✨ Mevcut Özellikler
-* 🍳 **Ana Sayfa:** Çeşitli kategorilerde öne çıkan yemek tarifleri.
-* 📖 **Tarif Detayları:** Yemeklerin hazırlanışı, pişirme süreleri ve adım adım yapılış talimatları.
+- **Alt gezinme çubuğu:** "Ana Sayfa" ve "Tarifler" sekmeleri (`BottomNavigationBar`).
+- **Tarif listesi:** Mercimek Çorbası, Mantı, İmambayıldı gibi tarifler `ListView` ile listeleniyor.
+- **Tarif ekleme:** sağ alttaki **+** butonu bir diyalog açıyor, yazılan tarif `setState` ile listeye ekleniyor.
+- **Tarif detayı:** bir tarife dokununca `Navigator.push` ile görsel, hazırlama süresi ve yapılışın gösterildiği detay sayfası açılıyor.
 
-### 🚧 Yakında Eklenecekler (Planlanan Özellikler)
-* 👤 **Profil:** Kullanıcının kendi kaydettiği yemekler ve galerisi (Çok yakında!).
-* 🎨 **Gelişmiş Modern Tasarım:** Sade, şık ve gece-gündüz temalarına uygun bir arayüz donanımı (Tasarım iyileştirmeleri devam ediyor).
+Kullanılan widget'lar: `Scaffold`, `AppBar`, `ListView`, `ListTile`, `AlertDialog`, `TextField`, `Image.network`, `Row`, `Column`, `Container`, `SingleChildScrollView`.
 
-## 🚀 Kurulum
+## Planlanan
 
-Projeyi kendi bilgisayarında çalıştırmak istersen:
+- Profil sekmesi: kullanıcının kaydettiği tarifler.
+- Tarifleri kalıcı olarak saklamak (şu an uygulama kapanınca eklenenler siliniyor).
+- Açık/koyu temaya uygun daha sade bir tasarım.
 
-1. Depoyu klonla:
-   ```bash
-   git clone https://github.com/Semihkytz/Yemek-Tarifleri.git
-   ```
-2. Klasöre gir:
-   ```bash
-   cd Yemek-Tarifleri
-   ```
-3. Gerekli paketleri kur:
-   ```bash
-   flutter pub get
-   ```
-4. Uygulamayı çalıştır:
-   ```bash
-   flutter run
-   ```
+## Çalıştırma
 
----
-*Bu proje eğlence ve öğrenme amacıyla tasarlanmıştır.*
+```bash
+git clone https://github.com/Semihkytz/Yemek-Tarifleri.git
+cd Yemek-Tarifleri
+flutter pub get
+flutter run
+```
+
+## Lisans
+
+[MIT](LICENSE)
