@@ -1,29 +1,36 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yemek_tarifleri/main.dart';
+import 'package:yemek_tarifleri/tarif.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const Yemek_Tarifleri());
+  test('Arama malzemeye göre de filtreler', () {
+    final sonuc = TarifDeposu().filtrele(arama: 'patlıcan');
+    expect(sonuc.map((t) => t.ad), ['İmambayıldı']);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('Kategori filtresi', () {
+    final tatlilar = TarifDeposu().filtrele(kategori: 'Tatlı');
+    expect(tatlilar.every((t) => t.kategori == 'Tatlı'), isTrue);
+    expect(tatlilar.length, 2);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('Favori ekleyip çıkarma', () {
+    final d = TarifDeposu();
+    final menemen = d.tarifler.firstWhere((t) => t.ad == 'Menemen');
+    d.favoriDegistir(menemen);
+    expect(d.favoriMi(menemen), isTrue);
+    d.favoriDegistir(menemen);
+    expect(d.favoriMi(menemen), isFalse);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('Uygulama açılıyor ve Tarifler sekmesine geçiliyor', (tester) async {
+    await tester.pumpWidget(const YemekTarifleri());
+    expect(find.text('Bugün ne pişirelim?'), findsOneWidget);
+
+    await tester.tap(find.text('Tarifler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tariflerim'), findsOneWidget);
+    expect(find.byIcon(Icons.add), findsOneWidget);
   });
 }

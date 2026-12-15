@@ -1,6 +1,6 @@
 {
-    "name": "ui_widgets",
-    "short_name": "ui_widgets",
+    "name": "Yemek Tarifleri",
+    "short_name": "Tarifler",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

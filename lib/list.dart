@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'tarif_detay.dart';
+import 'ortak.dart';
+import 'tarif.dart';
 
 class ListOrnek extends StatefulWidget {
   const ListOrnek({super.key});
@@ -8,127 +9,197 @@ class ListOrnek extends StatefulWidget {
   State<ListOrnek> createState() => _ListOrnekState();
 }
 
-final TextEditingController _tarifKontrolcusu = TextEditingController();
-
 class _ListOrnekState extends State<ListOrnek> {
-  // 1. Veri listemiz
-  List<String> tarifler = ['Mercimek Çorbası', 'Mantı', 'İmambayıldı'];
+  final TextEditingController _arama = TextEditingController();
+  String _kategori = 'Tümü';
 
-  // 2. Yeni tarif ekleme fonksiyonu
-  void _yeniTarifEkle() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Yeni Tarif Ekle'),
-        content: TextField(
-          controller: _tarifKontrolcusu,
-          decoration: const InputDecoration(hintText: 'Tarif adını yazın...'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('İptal'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              // Dialogu kapatıyoruz
-              Navigator.pop(context);
-
-              // setState'i buraya koymalıyız ki butona basınca listeye eklensin
-              setState(() {
-                if (_tarifKontrolcusu.text.isNotEmpty) {
-                  tarifler.add(_tarifKontrolcusu.text);
-                }
-              });
-              _tarifKontrolcusu.clear(); // text kutusunu temizliyoruz
-            },
-            child: const Text('Ekle'),
-          ),
-        ],
-      ),
-    );
+  @override
+  void dispose() {
+    _arama.dispose();
+    super.dispose();
   }
 
-  AppBar appbar = AppBar(
-    title: const Text('Tariflerim'),
-    centerTitle: true,
-    backgroundColor: Colors.orange,
-  );
+  // Yeni tarif ekleme penceresi (diyalog)
+  Future<void> _yeniTarifEkle() async {
+    final ad = TextEditingController();
+    final sure = TextEditingController(text: '30');
+    String kategori = 'Ana Yemek';
+    final formKey = GlobalKey<FormState>();
+
+    final eklendi = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Yeni tarif ekle'),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: ad,
+                  autofocus: true,
+                  decoration: const InputDecoration(labelText: 'Tarif adı'),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Tarif adı boş olamaz' : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: sure,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Hazırlama süresi', suffixText: 'dk'),
+                  validator: (v) => int.tryParse(v ?? '') == null ? 'Dakika olarak bir sayı girin' : null,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: kategori,
+                  decoration: const InputDecoration(labelText: 'Kategori'),
+                  items: [
+                    for (final k in kategoriler.skip(1)) DropdownMenuItem(value: k, child: Text(k)),
+                  ],
+                  onChanged: (v) => setDialogState(() => kategori = v ?? kategori),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('İptal')),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) Navigator.pop(context, true);
+              },
+              child: const Text('Ekle'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (eklendi == true) {
+      depo.ekle(Tarif(
+        ad: ad.text.trim(),
+        kategori: kategori,
+        sureDk: int.parse(sure.text),
+        porsiyon: 4,
+        zorluk: 'Orta',
+        ozet: 'Senin eklediğin tarif.',
+        malzemeler: const [],
+        adimlar: const [],
+      ));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('"${ad.text.trim()}" tariflerine eklendi')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: appbar,
-      // 3. ListView artık listemizin uzunluğuna göre çalışıyor
-      body: ListView.builder(
-        itemCount: tarifler.length,
-        itemBuilder: (context, index) {
-          return Card(
-            // Tasarım için ListTile'ı Card içine aldık
-            margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            child: ListTile(
-              leading: const Icon(Icons.restaurant_menu, color: Colors.orange),
-              title: Text(tarifler[index]),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () {
-                // Yeni öğrenen mantığıyla if-else kullanarak resim, süre ve hazırlanış seçelim
-                String secilenResimLink = "";
-                String hazirlanmaSuresi = "";
-                String hazirlanisi = "";
-
-                if (tarifler[index] == 'Mercimek Çorbası') {
-                  // Unsplash üzerinden engelsiz çorba resmi
-                  secilenResimLink =
-                      "https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=600&auto=format&fit=crop";
-                  hazirlanmaSuresi = "30 Dakika";
-                  hazirlanisi =
-                      "Mercimekleri iyice yıkayın. Bir tencerede biraz yağ ile soğanı kavurun, ardından mercimek, su ve baharatları ekleyin. Mercimekler yumuşayana kadar kaynatın. En son blenderdan geçirerek pürüzsüz hale getirin. Üzerine tereyağlı nane yakarak servis yapabilirsiniz. Afiyet olsun!";
-                } else if (tarifler[index] == 'Mantı') {
-                  // Pexels üzerinden, kesintisiz çalışan bir mantı (hamur işi) resmi
-                  secilenResimLink =
-                      "https://images.pexels.com/photos/5409015/pexels-photo-5409015.jpeg?auto=compress&cs=tinysrgb&w=800";
-                  hazirlanmaSuresi = "60 Dakika";
-                  hazirlanisi =
-                      "Hamuru yavaş yavaş yoğurun ve ince olacak şekilde açın. Küçük kareler halinde kesin ve ortalarına kıymalı harçtan koyun. Uçlarını birleştirerek kapatın. Kaynayan suda mantılar suyun yüzüne çıkana kadar haşlayın. Sarımsaklı yoğurt ve salçalı tereyağı sosu ile servis edin.";
-                } else if (tarifler[index] == 'İmambayıldı') {
-                  secilenResimLink =
-                      "https://media.cumhuriyet.com.tr/Archive/942bcee9-7e31-4668-9dcc-05137e656255.jpg";
-                  hazirlanmaSuresi = "45 Dakika";
-                  hazirlanisi =
-                      "Patlıcanları pijama şeklinde (alacalı) soyun ve hafifçe kızartın. Ayrı bir tavada zeytinyağında bol soğan, sarımsak, biber ve domatesi soteleyerek iç harcını hazırlayın. Patlıcanların ortasını yarıp bu harcı içine doldurun. Tencereye alıp yumuşayana kadar pişirin.";
-                } else {
-                  // Eğer yeni bir yemek eklendiyse
-                  secilenResimLink =
-                      "https://images.unsplash.com/photo-1490818387583-1b5422200259?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
-                  hazirlanmaSuresi = "Belirtilmemiş";
-                  hazirlanisi =
-                      "Bu tarifin yapılışı henüz eklenmemiş. Kendi damak zevkinize göre hazırlayabilir ve afiyetle yiyebilirsiniz!";
-                }
-
-                // Navigator.push Kullanımı (Ödev gereksinimi)
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => TarifDetay(
-                      tarifAdi: tarifler[index],
-                      resimUrl: secilenResimLink,
-                      hazirlanisi: hazirlanisi,
-                      hazirlamaSuresi: hazirlanmaSuresi,
+      appBar: AppBar(title: const Text('Tariflerim')),
+      body: ListenableBuilder(
+        listenable: depo,
+        builder: (context, _) {
+          final liste = depo.filtrele(arama: _arama.text, kategori: _kategori);
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: TextField(
+                  controller: _arama,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: 'Tarif ya da malzeme ara',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _arama.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Aramayı temizle',
+                            icon: const Icon(Icons.close),
+                            onPressed: () => setState(_arama.clear),
+                          ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: Color(0xFFF1E4D8)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: Color(0xFFF1E4D8)),
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              ),
+              SizedBox(
+                height: 48,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children: [
+                    for (final k in kategoriler)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(k),
+                          selected: _kategori == k,
+                          showCheckmark: false,
+                          selectedColor: koyu,
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(color: Color(0xFFF1E4D8)),
+                          labelStyle: TextStyle(
+                            color: _kategori == k ? Colors.white : koyu,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          onSelected: (_) => setState(() => _kategori = k),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: liste.isEmpty
+                    ? const _BosDurum()
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                        itemCount: liste.length,
+                        itemBuilder: (context, index) => TarifSatiri(tarif: liste[index]),
+                      ),
+              ),
+            ],
           );
         },
       ),
-      // 4. Ekleme butonu
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: _yeniTarifEkle,
-        backgroundColor: Colors.orange,
-        child: const Icon(
-          Icons.add,
-        ), //burda beğeni butonu ekledim ama işlevsel değil :(
+        backgroundColor: turuncu,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: const Text('Tarif ekle'),
+      ),
+    );
+  }
+}
+
+class _BosDurum extends StatelessWidget {
+  const _BosDurum();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off, size: 48, color: Color(0xFFC9B8AC)),
+            SizedBox(height: 12),
+            Text('Bu aramaya uyan tarif yok', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            SizedBox(height: 4),
+            Text('Başka bir kelime dene ya da kategoriyi değiştir.', textAlign: TextAlign.center),
+          ],
+        ),
       ),
     );
   }
